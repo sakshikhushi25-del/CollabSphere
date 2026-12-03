@@ -1,10 +1,15 @@
+
 import { useEffect, useState } from "react";
 import { getProjectFiles, deleteFile } from "../services/api";
+import axios from "axios";
 
 function FileList({ projectId, refreshKey }) {
     const [files, setFiles] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [explainingFile, setExplainingFile] = useState("");
+    const [explanation, setExplanation] = useState("");
+    const [explanationFile, setExplanationFile] = useState("");
 
     async function loadFiles() {
         try {
@@ -33,6 +38,71 @@ function FileList({ projectId, refreshKey }) {
             );
         } catch (err) {
             setError(err.message);
+        }
+    }
+
+    async function handleExplainCode(file) {
+        try {
+            setExplainingFile(file._id);
+            setExplanation("");
+            setExplanationFile(file._id);
+
+            const supportedExtensions = [
+                ".js", ".jsx", ".ts", ".tsx",
+                ".py", ".java", ".cpp", ".c",
+                ".html", ".css", ".json",
+                ".md", ".txt"
+            ];
+
+            const extension = file.originalName
+                .slice(file.originalName.lastIndexOf("."))
+                .toLowerCase();
+
+            if (!supportedExtensions.includes(extension)) {
+                throw new Error("This file type is not supported.");
+            }
+
+            const fileResponse = await axios.get(file.fileUrl, {
+                responseType: "text"
+            });
+
+            const sourceCode = fileResponse.data;
+
+            if (typeof sourceCode !== "string" || !sourceCode.trim()) {
+                throw new Error("Unable to read the file content.");
+            }
+
+            const token = localStorage.getItem("token");
+
+            const response = await axios.post(
+                `http://localhost:5000/api/gemini/${projectId}/explain`,
+                {
+                    content: sourceCode,
+                    fileName: file.originalName
+                },
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+            setExplanation(
+                response.data.result ||
+                response.data.explanation ||
+                "No explanation received."
+            );
+
+        } catch (err) {
+            console.error("Code explanation error:", err);
+
+            setExplanation(
+                err.response?.data?.message ||
+                err.message ||
+                "Unable to explain this file."
+            );
+        } finally {
+            setExplainingFile("");
         }
     }
 
@@ -89,12 +159,30 @@ function FileList({ projectId, refreshKey }) {
                             Download / Open
                         </a>
 
-                        <button
-                            className="danger-button"
-                            onClick={() => handleDelete(file._id)}
-                        >
-                            Delete
-                        </button>
+                        <div className="file-actions">
+                            <button
+                                onClick={() => handleExplainCode(file)}
+                                disabled={!!explainingFile}
+                            >
+                                {explainingFile === file._id
+                                    ? "Explaining..."
+                                    : "Explain this code"}
+                            </button>
+
+                            <button
+                                className="danger-button"
+                                onClick={() => handleDelete(file._id)}
+                            >
+                                Delete
+                            </button>
+                        </div>
+
+                        {explanationFile === file._id && explanation && (
+                            <div className="ai-result">
+                                <h4>Gemini Code Explanation</h4>
+                                <pre>{explanation}</pre>
+                            </div>
+                        )}
                     </div>
                 ))
             )}

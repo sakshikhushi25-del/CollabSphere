@@ -1,4 +1,7 @@
+
 import { useEffect, useState } from "react";
+import SimpleMDE from "react-simplemde-editor";
+import "easymde/dist/easymde.min.css";
 import MarkdownPreview from "./MarkdownPreview";
 
 function NotesEditor({ onSave, editingNote, onCancel }) {
@@ -33,6 +36,31 @@ function NotesEditor({ onSave, editingNote, onCancel }) {
         }
     }
 
+    const editorOptions = {
+        spellChecker: false,
+        status: false,
+        placeholder: "Write your Markdown content...",
+        toolbar: [
+            "bold",
+            "italic",
+            "heading",
+            "|",
+            "quote",
+            "unordered-list",
+            "ordered-list",
+            "|",
+            "link",
+            "image",
+            "code",
+            "table",
+            "|",
+            "preview",
+            "side-by-side",
+            "fullscreen"
+        ],
+        minHeight: "200px"
+    };
+
     return (
         <div className="notes-editor">
             <h2>
@@ -49,17 +77,17 @@ function NotesEditor({ onSave, editingNote, onCancel }) {
                     required
                 />
 
-                <textarea
-                    placeholder="Write your Markdown content..."
+                <SimpleMDE
                     value={content}
-                    onChange={e => setContent(e.target.value)}
-                    maxLength={50000}
-                    rows={10}
-                    required
+                    onChange={setContent}
+                    options={editorOptions}
                 />
 
                 <div className="editor-actions">
-                    <button type="submit" disabled={loading}>
+                    <button
+                        type="submit"
+                        disabled={loading || !title.trim() || !content.trim()}
+                    >
                         {loading
                             ? "Saving..."
                             : editingNote
@@ -72,6 +100,7 @@ function NotesEditor({ onSave, editingNote, onCancel }) {
                             type="button"
                             className="secondary-button"
                             onClick={onCancel}
+                            disabled={loading}
                         >
                             Cancel
                         </button>
@@ -85,5 +114,4 @@ function NotesEditor({ onSave, editingNote, onCancel }) {
         </div>
     );
 }
-
 export default NotesEditor;

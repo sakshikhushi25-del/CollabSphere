@@ -1,3 +1,4 @@
+
 import "./App.css";
 import { Routes, Route } from "react-router-dom";
 
@@ -16,25 +17,34 @@ import AIAssistant from "./pages/AIAssistant";
 import AnalyticsPage from "./pages/AnalyticsPage";
 
 import WorkspaceLayout from "./components/WorkspaceLayout";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
-
     return (
         <Routes>
+            {/* Public Routes */}
             <Route path="/" element={<Login />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
-            <Route path="/public/projects/:shareToken" element={<PublicProject />} />
-            <Route element={<WorkspaceLayout />}>
-                <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/home" element={<Home />} />
-                <Route path="/projects" element={<Projects />} />
-                <Route path="/projects/:id" element={<ProjectDetails />} />
-                <Route path="/team-members" element={<TeamMembers />} />
-                <Route path="/notes" element={<Notes />} />
-                <Route path="/files" element={<Files />} />
-                <Route path="/ai-assistant" element={<AIAssistant />} />
-                <Route path="/analytics" element={<AnalyticsPage />} />
+
+            <Route
+                path="/public/projects/:shareToken"
+                element={<PublicProject />}
+            />
+
+            {/* Protected Routes */}
+            <Route element={<ProtectedRoute />}>
+                <Route element={<WorkspaceLayout />}>
+                    <Route path="/dashboard" element={<Dashboard />} />
+                    <Route path="/home" element={<Home />} />
+                    <Route path="/projects" element={<Projects />} />
+                    <Route path="/projects/:id" element={<ProjectDetails />} />
+                    <Route path="/team-members" element={<TeamMembers />} />
+                    <Route path="/notes" element={<Notes />} />
+                    <Route path="/files" element={<Files />} />
+                    <Route path="/ai-assistant" element={<AIAssistant />} />
+                    <Route path="/analytics" element={<AnalyticsPage />} />
+                </Route>
             </Route>
         </Routes>
     );

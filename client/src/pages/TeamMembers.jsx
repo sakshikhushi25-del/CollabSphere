@@ -12,7 +12,6 @@ function TeamMembers() {
         localStorage.getItem("user") || "null"
     );
 
-    const [projects, setProjects] = useState([]);
     const [project, setProject] = useState(null);
     const [email, setEmail] = useState("");
     const [message, setMessage] = useState("");
@@ -23,7 +22,11 @@ function TeamMembers() {
         async function loadProjects() {
             try {
                 const data = await getProjects();
-                setProjects(data.projects || []);
+                const loadedProjects = data.projects || [];
+
+                if (loadedProjects.length > 0) {
+                    await selectProject(loadedProjects[0]._id);
+                }
             } catch (err) {
                 setMessage(err.message);
             }
@@ -122,25 +125,6 @@ function TeamMembers() {
                     <h1>Team Members</h1>
                     <p>Manage your project team.</p>
                 </div>
-            </section>
-
-            <section className="feature-section">
-
-                <h2>Select Project</h2>
-
-                <select
-                    value={project?._id || ""}
-                    onChange={e => selectProject(e.target.value)}
-                >
-                    <option value="">Choose a project</option>
-
-                    {projects.map(item => (
-                        <option key={item._id} value={item._id}>
-                            {item.title}
-                        </option>
-                    ))}
-                </select>
-
             </section>
 
             {loading && <p>Loading...</p>}

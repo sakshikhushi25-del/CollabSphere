@@ -4,7 +4,6 @@ import { getProjects } from "../services/api";
 function ProjectToolPage({ title, children }) {
 
     const [projects, setProjects] = useState([]);
-    const [projectId, setProjectId] = useState("");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
@@ -25,9 +24,7 @@ function ProjectToolPage({ title, children }) {
 
     }, []);
 
-    const selectedProject = projects.find(
-        project => project._id === projectId
-    );
+    const selectedProject = projects[0] || null;
 
     if (loading) return <p>Loading projects...</p>;
 
@@ -36,36 +33,9 @@ function ProjectToolPage({ title, children }) {
 
             <h1>{title}</h1>
 
-            <p>Select a project to continue.</p>
-
             {error && (
                 <p className="error-message">{error}</p>
             )}
-
-            <section className="feature-section">
-
-                <label htmlFor="projectSelect">
-                    Select Project
-                </label>
-
-                <select
-                    id="projectSelect"
-                    value={projectId}
-                    onChange={e => setProjectId(e.target.value)}
-                >
-                    <option value="">Choose a project</option>
-
-                    {projects.map(project => (
-                        <option
-                            key={project._id}
-                            value={project._id}
-                        >
-                            {project.title}
-                        </option>
-                    ))}
-                </select>
-
-            </section>
 
             {selectedProject ? (
                 children(selectedProject)

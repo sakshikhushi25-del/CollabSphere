@@ -2135,6 +2135,19 @@ img {
     margin-bottom: 15px;
 }
 
+.notes-editor .editor-toolbar button {
+    color: var(--primary);
+    background: transparent;
+}
+
+.notes-editor .editor-toolbar button:hover,
+.notes-editor .editor-toolbar button:focus-visible,
+.notes-editor .editor-toolbar button.active {
+    border-color: var(--border);
+    background: var(--light-blue);
+    color: var(--primary);
+}
+
 .ai-actions {
     display: flex;
     flex-wrap: wrap;

@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import SimpleMDE from "react-simplemde-editor";
 import "easymde/dist/easymde.min.css";
 import MarkdownPreview from "./MarkdownPreview";
@@ -36,7 +36,7 @@ function NotesEditor({ onSave, editingNote, onCancel }) {
         }
     }
 
-    const editorOptions = {
+    const editorOptions = useMemo(() => ({
         spellChecker: false,
         status: false,
         placeholder: "Write your Markdown content...",
@@ -59,7 +59,7 @@ function NotesEditor({ onSave, editingNote, onCancel }) {
             "fullscreen"
         ],
         minHeight: "200px"
-    };
+    }), []);
 
     return (
         <div className="notes-editor">

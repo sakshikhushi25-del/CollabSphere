@@ -1,4 +1,4 @@
-const API_URL = "https://collabsphere-h40g.onrender.com";
+const API_URL = "https://collabsphere-h40g.onrender.com/api";
 
 function getToken() {
     return localStorage.getItem("token");

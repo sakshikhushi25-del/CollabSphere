@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:5000/api";
+const API_URL = "https://collabsphere-h40g.onrender.com";
 
 function getToken() {
     return localStorage.getItem("token");

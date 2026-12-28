@@ -4,6 +4,7 @@ function getToken() {
     return localStorage.getItem("token");
 }
 
+
 async function request(endpoint, options = {}) {
     const token = getToken();
 
@@ -19,6 +20,18 @@ async function request(endpoint, options = {}) {
         ...options,
         headers
     });
+
+    const contentType = response.headers.get("content-type") || "";
+
+    if (!contentType.includes("application/json")) {
+        const errorText = await response.text();
+
+        console.error("Unexpected server response:", errorText);
+
+        throw new Error(
+            `Server returned HTML or another non-JSON response. Status: ${response.status}`
+        );
+    }
 
     const data = await response.json();
 

@@ -18,7 +18,8 @@ console.log(
 
 const app = express();
 app.use(cors({
-    origin: "http://localhost:5173"
+    origin: "https://collabsphere-1-be95.onrender.com",
+    credentials: true
 }));
 app.use(express.json());
 app.use("/api/auth", authRoutes);
